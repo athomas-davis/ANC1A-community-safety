@@ -23,6 +23,12 @@
     noPlace: ['SEX ABUSE'],
     // 311 requests about the street conditions that affect safety
     conditions: [['Streetlight Repair Investigation', 'Streetlights out'], ['Traffic Lights and Pedestrian Walk Signals', 'Traffic and walk signals'], ['Traffic Signal Issue', 'Traffic and walk signals'] /* DC's name until December 2025 */, ['Sidewalk Repair', 'Broken sidewalks'], ['Traffic Safety Input', 'Traffic safety concerns'], ['Abandoned Vehicle - On Public Property', 'Abandoned vehicles']],
+    // Read by hand from DC Health's dashboard, which has its download turned off. The hub shows the same
+    // figures (js/config.js there), so change both together.
+    overdose: { posted: 'December 21, 2026', latest: 'December 2025 to November 2026', year: '2025', rank: 'the fourth-highest count among the neighborhoods DC Health lists',
+      nonfatal: [['Columbia Heights', 295, 303], ['South Columbia Heights', 16, 36], ['All of DC', 4357, 6117]],
+      fatalSpan: 'October 2025 to September 2026', fatal: [['Columbia Heights', 7, '1 to 5'], ['All of DC', 224, 232]],
+      source: 'https://dataviz1.dc.gov/t/OCTO/views/DCHealthLiveLongDCDashboardFinal/OpioidGeography', more: 'https://columbiaheightsdata.com/#/health' },
     terms: [
       { label: '2025–2027', starts: '2025-01-02T12:00:00-05:00', seats: {
         '1A01': { name: 'Jaspal Bhatia', role: 'Treasurer', phone: '(202) 656-5202' },

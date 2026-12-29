@@ -84,3 +84,6 @@ table.t{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;fo
 @media(max-width:980px){.g2.even{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:819px){.bench aside{order:2;border-top:2px solid var(--night)}.tbl{order:3}}
 .scroll{overflow-x:auto}
+/* overdoses */
+.odlead{font-size:23px;font-weight:600;line-height:1.35;margin-bottom:16px}.odlead b{font-weight:800}#od table.t{margin-bottom:22px}.fine{font-size:15.5px;color:var(--mute);line-height:1.45}.fine+.fine{margin-top:8px}
+.odhelp{border:2px solid #922f67;border-radius:4px;padding:24px 28px}.odhelp h3{font-size:21px}.odhelp h3:not(:first-child){margin-top:24px}.odhelp ol{margin:10px 0 0;padding-left:22px}.odhelp li{margin-top:7px}.odhelp p{margin-top:6px}.odhelp .btn{margin-top:22px}.odhelp a:not(.btn){font-weight:700}

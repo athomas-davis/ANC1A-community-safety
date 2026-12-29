@@ -21,3 +21,4 @@ Reported crimes, crashes and street repair requests in Columbia Heights, from Op
 - Commissioners change over at noon on January 2, 2027. New names came from openanc.org and should be confirmed.
 
 Phone numbers were checked against mpdc.dc.gov, ovsjg.dc.gov and dbh.dc.gov in December 2026.
+- Overdose counts are typed into `js/config.js` from DC Health’s dashboard about once a month. The hub keeps the same figures.
