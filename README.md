@@ -1,4 +1,4 @@
-# Columbia Heights Community Safety
+# Columbia Heights Public Safety
 
 Reported crimes, crashes and street repair requests in Columbia Heights, from Open Data DC. Static files; nothing to build. For GitHub Pages, put everything here at the top of the repository.
 
