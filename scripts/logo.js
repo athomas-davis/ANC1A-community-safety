@@ -13,7 +13,7 @@ const engine=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="
 const cruiser=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M0-8v-10c0-4 2-6 6-6.500l9-1.500 10-12c1-1.500 3-2 5-2h24c3 0 5 .6 6 2l11 12 13 3c4 1 6 3 6 7v8z" fill="#fff" stroke="${N}" stroke-width="4" stroke-linejoin="round"/><path d="M20-26l8-10h11v10zM43-36h11l9 10H43z" fill="${N}"/><path d="M33-45h9v5h-9z" fill="${R}"/><path d="M42-45h9v5h-9z" fill="#3f6fe0"/><path d="M1-17h52l16-8" stroke="#2b57b8" stroke-width="3.600" fill="none"/><path d="M1-12h56l18-9" stroke="${R}" stroke-width="3" fill="none"/>${wh(19,-8,7.500)}${wh(69,-8,7.500)}</g>`;
 const set=[['cornice',66,st(W,'#4a62a0',V,V)],['gable',58,st(V,G,P,'#a93c24')],['turret',86,st(L,P,V,B)],['mansard',74,st(W,'#4a62a0',V,V)],['cornice',62,st(M,P,P,M)]];
 const r = row(set.map(([q, h, s]) => [q, h - 5, s]), 2, 96, 38), art = r.g + engine(4, 112, .92) + cruiser(108, 112, .95) + line(r.p), w = 200, t = lockup(T, 'Public Safety', { name, data: k === 'color' ? '#c4472c' : '#f0a83a', sub }, 47), x = t.w + 18;
-const wrap = (wd, g) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${wd.toFixed(1)} 120" role="img" aria-label="Columbia Heights Data, Washington, D.C., Public Safety">${g}</svg>`;
+const wrap = (wd, g) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${wd.toFixed(1)} 120" role="img" aria-label="Columbia Heights Data, Public Safety">${g}</svg>`;
 fs.writeFileSync(`${dir}/logo-${k}.svg`, wrap(x + w + 4, t.svg + `<g transform="translate(${x.toFixed(1)} 0)">${art}</g>`));
 fs.writeFileSync(`${dir}/mark-${k}.svg`, wrap(w, art));
 }
