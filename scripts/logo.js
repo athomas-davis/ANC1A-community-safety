@@ -1,5 +1,5 @@
 /* Draws the Community Safety logo files.  node scripts/logo.js letters.json */
-const fs = require('fs'), path = require('path'), { house } = require('../js/houses.js'), T = JSON.parse(fs.readFileSync(process.argv[2])), dir = path.join(__dirname, '../img');
+const fs = require('fs'), path = require('path'), { house } = require('./houses.js'), T = JSON.parse(fs.readFileSync(process.argv[2])), dir = path.join(__dirname, '../img');
 const SK = { color: { house: '#2c6394', hi: '#e0a21b', tree: '#5d9b52', trunk: '#14263f', name: '#14263f', sub: '#2c6394', line: '#26303b', paper: '#fff' }, reversed: { house: '#fff', hi: '#ffd685', tree: '#9ccc7f', trunk: '#fff', name: '#fff', sub: '#a9cdf0', line: '#ffd685', paper: '#14263f' } };
 const ROW = [['t', 15, 44], ['cornice', 25, 54], ['t', 15, 50], ['gable', 26, 68], ['turret', 29, 84], ['t', 15, 56], ['mansard', 27, 76]];
 function lamp(x, w, h, base, s) { const c = x + w / 2, t = base - h; return `<path d="M${c} ${base}V${t + 13}" stroke="${s.trunk}" stroke-width="3" stroke-linecap="round"/><path d="M${c - 5} ${base}h10" stroke="${s.trunk}" stroke-width="3.4" stroke-linecap="round"/><path d="M${c - 6.5} ${t + 13}l2.500-11h8l2.500 11z" fill="${s.hi}" stroke="${s.trunk}" stroke-width="2" stroke-linejoin="round"/>`.replace(/2\.500/g, '2.5'); }

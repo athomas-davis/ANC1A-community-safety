@@ -7,7 +7,8 @@ Reported crimes, crashes and street repair requests in Columbia Heights, from Op
 | Layer numbers, offense names, request types, commissioners | `js/config.js` |
 | Text of the page | `index.html`; phone numbers and notes are in `help()` and `notes()` in `js/app.js` |
 | How records are read | `js/data.js` |
-| Colors | `css/app.css` |
+| Colors | `css/app.css`, and the constants at the top of `js/app.js` |
+| The opening sentence and its choices | `answer()` in `js/app.js` |
 
 `node scripts/bundle.js out.html` packs everything into one file.
 

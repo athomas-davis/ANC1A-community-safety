@@ -1,11 +1,11 @@
 (function () {
-  var C = CS_CFG, D = CSData, H = CHHouses, api = D.make(C), L = window.L;
+  var C = CS_CFG, D = CSData, api = D.make(C), L = window.L;
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var num = function (v) { return Number(v).toLocaleString('en-US'); }, esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var OFF = {}, VIOL = {}; C.offenses.forEach(function (o) { OFF[o[0]] = o[1]; VIOL[o[0]] = !!o[2]; });
   var WEAPON = { GUN: 'Gun', KNIFE: 'Knife', OTHERS: 'Other or none' };
-  var RED = '#a63a2e', BLUE = '#2c6394', INK = '#26303b', thisYear = D.dc(Date.now()).y, year = D.defaultYear(C);
+  var RED = '#c0432b', BLUE = '#4a62a0', INK = '#171c2e', thisYear = D.dc(Date.now()).y, year = D.defaultYear(C);
   var clock = function (h) { h = (h + 24) % 24; return h === 0 ? 'midnight' : h === 12 ? 'noon' : h < 12 ? h + ' a.m.' : (h - 12) + ' p.m.'; }, slotName = function (s) { return clock(s * 2) + ' to ' + clock(s * 2 + 2); };
   var day = function (iso) { var p = iso.split('-'); return MON[p[1] - 1] + ' ' + (+p[2]) + ', ' + p[0]; };
   var keyDay = function (k) { return FULL[Math.floor(k / 100) - 1] + ' ' + k % 100; };
@@ -35,31 +35,40 @@
   function inPlace(rs) { return rs.filter(function (r) { return (!F.smd || r.smd === F.smd) && r.iso >= range._[0] && r.iso <= range._[1]; }); }
   function filtered() { return Object.keys(F.off).some(function (k) { return F.off[k] === false; }) || F.method || F.slot !== '' || F.when !== 'ytd'; }
 
-  // ---- opening picture: a day on the street, two hours to a house ----
-  function drawStreet() {
-    var W = 700, base = 292, n = 12, gap = 6, w = (W - 11 * gap) / 12, top = 82, ready = !!S.cur, now = Array(12).fill(0), old = Array(12).fill(0), o = '';
-    if (ready) { D.upTo(S.cur, S.end).forEach(function (r) { if (r.h != null) now[Math.floor(r.h / 2)]++; }); D.upTo(S.old, S.end).forEach(function (r) { if (r.h != null) old[Math.floor(r.h / 2)]++; }); }
-    var max = Math.max.apply(0, now.concat(old, 1)), k = (base - top) / max, sky = ['#1d3654', '#1d3654', '#27466b', '#5b86ad', '#8fb6d6', '#a9cde6', '#a9cde6', '#9cc3df', '#8fb0cc', '#6f7fa0', '#33507a', '#1d3654'];
-    o += '<defs><linearGradient id="sky">' + sky.map(function (c, i) { return '<stop offset="' + ((i + .5) / 12 * 100).toFixed(1) + '%" stop-color="' + c + '"/>'; }).join('') + '</linearGradient><linearGradient id="fade" x2="0" y2="1"><stop offset="0" stop-color="#1d3654"/><stop offset=".3" stop-color="#1d3654" stop-opacity="0"/></linearGradient></defs><rect x="0" y="30" width="' + W + '" height="' + (base - 30) + '" fill="url(#sky)"/><rect x="-1" y="29" width="' + (W + 2) + '" height="' + (base - 28) + '" fill="url(#fade)"/>';
-    o += '<path d="M44 74a17 17 0 1 0 20 22 14 14 0 0 1-20-22z" fill="#ffe9b8"/><circle cx="' + (W * .2) + '" cy="86" r="17" fill="#ffd685"/>'.replace(W * .2, W * .36) + [[120, 60], [92, 118], [628, 70], [668, 104], [598, 104]].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.8" fill="#fff"/>'; }).join('');
-    now.forEach(function (v, i) {
-      var x = i * (w + gap), night = i < 3 || i > 8, h = ready ? Math.max(16, v * k) : 90, on = F.slot === String(i), t = slotName(i) + ': ' + num(v) + ' in ' + year + ', ' + num(old[i]) + ' in ' + (S.end === 1231 ? '' : 'the same dates of ') + (year - 1);
-      o += '<g class="h" data-slot="' + i + '" tabindex="0" role="button" data-tip="' + t + '" aria-label="' + t + '. Show on the map"' + (ready ? '' : ' opacity=".4"') + '><rect x="' + x + '" y="30" width="' + (w + gap) + '" height="' + (base + 4) + '" fill="transparent"/><g class="hs" style="animation-delay:' + i * 35 + 'ms">' +
-        H.house(H.KINDS[i], x, w, h, base, { fill: on ? '#ffd685' : night ? '#33547c' : '#fff', stroke: '#0f1d31', sw: 2, win: night ? '#ffd685' : '#8fb6d6', winStroke: 1, door: night ? '#0f1d31' : '#a94b1d', roof: on ? '#e0a21b' : night ? '#22405f' : '#c8632f', floor: 32 }) + '</g></g>';
-    });
-    if (ready) { var p = old.map(function (v, i) { return [(i * (w + gap) + w / 2).toFixed(1), (base - v * k).toFixed(1)]; }), d = 'M' + p.map(function (q) { return q.join(' '); }).join('L'); o += '<g pointer-events="none"><path d="' + d + '" fill="none" stroke="#14263f" stroke-width="7" stroke-linejoin="round"/><path d="' + d + '" fill="none" stroke="#ffd685" stroke-width="3.6" stroke-linejoin="round"/>' + p.map(function (q) { return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="4.6" fill="#14263f" stroke="#ffd685" stroke-width="2.6"/>'; }).join('') + '</g>'; }
-    o += '<path d="M-2000 ' + base + 'H3000V332H-2000z" fill="#14263f"/>' + [0, 3, 6, 9].map(function (i) { return '<text x="' + (i * (w + gap) + 2) + '" y="' + (base + 25) + '" style="text-anchor:start">' + ['Midnight', '6 a.m.', 'Noon', '6 p.m.'][i / 3] + '</text>'; }).join('') + '<text x="' + W + '" y="' + (base + 25) + '" style="text-anchor:end">Midnight</text>';
-    $('#street').innerHTML = '<div class="key">' + (ready ? 'Each house is two hours of the day. The taller it is, the more crimes began then in ' + year + '. <span style="white-space:nowrap"><i></i>' + (year - 1) + '</span>' : S.err ? 'MPD’s records did not load.' : 'Counting reports by time of day') + '</div><svg viewBox="0 30 ' + W + ' 301"' + (ready && !drawStreet.did ? ' class="grow"' : '') + ' role="group" aria-label="Crimes by time of day">' + o + '</svg>';
-    if (ready) drawStreet.did = 1;
+  // ---- opening block: a sentence whose words can be changed ----
+  var A = { what: 'all', smd: '' };
+  var MANY = { HOMICIDE: 'Homicides', 'SEX ABUSE': 'Sexual abuse reports', 'ASSAULT W/DANGEROUS WEAPON': 'Assaults with a weapon', ROBBERY: 'Robberies', 'THEFT/OTHER': 'Thefts', 'THEFT F/AUTO': 'Thefts from vehicles', 'MOTOR VEHICLE THEFT': 'Stolen vehicles', BURGLARY: 'Burglaries', ARSON: 'Arsons' };
+  var WHAT = [['all', 'Reported crimes', function () { return true; }], ['violent', 'Violent crimes', function (r) { return VIOL[r.k]; }], ['property', 'Property crimes', function (r) { return !VIOL[r.k]; }], ['gun', 'Crimes with a gun', function (r) { return r.method === 'GUN'; }]].concat(C.offenses.map(function (o) { return [o[0], MANY[o[0]] || o[1], function (r) { return r.k === o[0]; }]; }));
+  function word(id, label, opts, cur) { return '<span class="word">' + opts.filter(function (o) { return String(o[0]) === String(cur); })[0][1].replace(/(\S+)$/, '<span class="last">$1<svg viewBox="0 0 14 9" aria-hidden="true"><path d="M0 0h14L7 9z"/></svg></span>') + '<select id="' + id + '" aria-label="' + label + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (String(o[0]) === String(cur) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></span>'; }
+  function answer() {
+    var el = $('#answer'), focus = document.activeElement && el.contains(document.activeElement) ? document.activeElement.id : '';
+    if (S.err) { el.innerHTML = '<p class="say2">MPD’s records did not load.</p><p>DC’s data server may be busy.</p><button class="btn p" data-act="retry" style="margin-top:16px">Try again</button>'; return; }
+    if (!S.cur || load.busy) { el.innerHTML = '<p class="say2">Loading MPD’s records</p>'; return; }
+    var w = WHAT.filter(function (x) { return x[0] === A.what; })[0], whole = S.end === 1231, spot = function (r) { return !A.smd || r.smd === A.smd; }, cur = D.upTo(S.cur, S.end).filter(spot), all = S.old.filter(spot), old = D.upTo(all, S.end);
+    var a = cur.filter(w[2]), b = old.filter(w[2]), n = a.length, p = b.length, d = n - p, was = year === thisYear && !whole ? 'are' : 'were';
+    var years = []; for (var y = thisYear; y > C.firstYear; y--) years.push([y, y === thisYear ? 'this year' : 'in ' + y]);
+    var verb = !d ? was + ' unchanged' : was + (d > 0 ? ' up ' : ' down ') + (p >= 20 ? (Math.round(Math.abs(d) / p * 100) || 'less than 1') + '%' : 'by ' + num(Math.abs(d)));
+    var ta = tally(a, function (r) { return r.k; }), tb = tally(b, function (r) { return r.k; }), top = C.offenses.map(function (o) { return [o[1], ta[o[0]] || 0, tb[o[0]] || 0]; }).sort(function (x, z) { return (d > 0 ? -1 : 1) * ((x[1] - x[2]) - (z[1] - z[2])); })[0], share = Math.abs(d) >= 10 && Math.abs(top[1] - top[2]) >= Math.abs(d) / 2 && WHAT.indexOf(w) < 4;
+    var districts = [['', 'Columbia Heights']].concat(S.smds.map(function (s) { return [s.id, s.id]; }));
+    el.innerHTML = '<p class="say2">' + word('a-what', 'Kind of crime', WHAT, A.what) + ' in ' + word('a-smd', 'Place', districts, A.smd) + ' ' + verb + ' ' + word('year', 'Year', years, year) + '.</p>' +
+      '<p class="sub">' + num(n) + (whole ? ' in ' + year + ', compared with ' + num(p) + ' in ' + (year - 1) : ' through ' + keyDay(S.end) + ', compared with ' + num(p) + ' by that date in ' + (year - 1)) + '.' + (share ? ' ' + top[0] + ' alone went from ' + num(top[2]) + ' to ' + num(top[1]) + '.' : '') + (A.smd && (A.what === 'all' || A.what === 'violent' || A.what === 'SEX ABUSE') ? ' Sexual abuse reports are counted only for the whole neighborhood.' : '') + '</p>' +
+      '<dl class="trio">' + WHAT.slice(1, 4).map(function (x) { return '<div><dt>' + x[1] + '</dt><dd><b>' + num(cur.filter(x[2]).length) + '</b><small>' + num(old.filter(x[2]).length) + (whole ? ' in ' + (year - 1) : ' last year') + '</small></dd></div>'; }).join('') + '</dl>' +
+      yearLines(months(a), months(all.filter(w[2])), w[1]) + '<button class="btn s" data-act="answermap">See these on the map</button>';
+    if (focus && $('#' + focus)) $('#' + focus).focus();
   }
-
-  // ---- headline ----
-  function headline() {
-    var a = D.upTo(S.cur, S.end), b = D.upTo(S.old, S.end), v = function (r) { return VIOL[r.k]; }, g = function (r) { return r.method === 'GUN'; };
-    var o = ''; for (var y = thisYear; y > C.firstYear; y--) o += '<option' + (y === year ? ' selected' : '') + '>' + y + '</option>';
-    $('#yearctl').innerHTML = '<label>Year<select class="sel" id="year">' + o + '</select></label><span>' + (S.end === 1231 ? 'All of ' + year + ' compared with all of ' + (year - 1) : 'January 1 through ' + keyDay(S.end) + ', ' + year + ', compared with the same dates in ' + (year - 1)) + '</span>';
-    $('#stats').innerHTML = [['Reported crimes', null, ''], ['Violent crimes', v, 'Homicide, sexual abuse, robbery, and assault with a dangerous weapon. '], ['Property crimes', function (r) { return !VIOL[r.k]; }, 'Theft, burglary, stolen vehicles and arson. '], ['Crimes with a gun', g, '']].map(function (s) {
-      var n = s[1] ? a.filter(s[1]).length : a.length, p = s[1] ? b.filter(s[1]).length : b.length; return '<div><dt>' + s[0] + '</dt><dd><span class="n">' + num(n) + '</span><small>' + change(n, p) + '.</small></dd></div>'; }).join('');
+  function yearLines(v, q, name) {
+    var W = 600, T = 168, LM = 36, RM = 52, Bm = 26, m = Math.floor(S.end / 100) - 1, part = S.end % 100 < new Date(Date.UTC(year, m + 1, 0)).getUTCDate(), mx = Math.max.apply(0, v.concat(q, 2)), st = Math.max(1, nice(mx / 3)), ym = Math.ceil(mx / st) * st;
+    var x = function (i) { return LM + i * (W - LM - RM) / 11; }, y = function (n) { return T - Bm - n / ym * (T - Bm - 12); }, pt = function (a, from) { return 'M' + a.map(function (n, i) { return x(i + (from || 0)).toFixed(1) + ' ' + y(n).toFixed(1); }).join('L'); }, o = '';
+    for (var g = 0; g <= ym; g += st) o += '<path d="M' + LM + ' ' + y(g).toFixed(1) + 'H' + (W - RM) + '" stroke="#d3d8e4"/><text x="' + (LM - 8) + '" y="' + (y(g) + 5).toFixed(1) + '" text-anchor="end">' + num(g) + '</text>';
+    var solid = v.slice(0, part ? m : m + 1); o += '<path d="' + pt(q) + '" fill="none" stroke="#8c96ae" stroke-width="2.5" stroke-linejoin="round"/>';
+    if (solid.length) o += '<path d="' + pt(solid) + '" fill="none" stroke="#1e2747" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>';
+    if (part) o += (m ? '<path d="' + pt(v.slice(m - 1, m + 1), m - 1) + '" fill="none" stroke="#1e2747" stroke-width="3.5" stroke-dasharray="2 7" stroke-linecap="round"/>' : '') + '<circle cx="' + x(m).toFixed(1) + '" cy="' + y(v[m]).toFixed(1) + '" r="5" fill="#fff" stroke="#1e2747" stroke-width="3"/>';
+    var y1 = y(v[m]) + 5, y0 = y(q[11]) + 5; if (m === 11 && Math.abs(y1 - y0) < 19) { var up = v[m] >= q[11] ? 1 : -1, mid = (y1 + y0) / 2; y1 = mid - 9.5 * up; y0 = mid + 9.5 * up; }
+    if (m < 11) y1 -= 12;
+    o += '<text class="now" x="' + (x(m) + (m === 11 ? 12 : 0)) + '" y="' + y1.toFixed(1) + '" text-anchor="' + (m === 11 ? 'start' : 'middle') + '">' + year + '</text><text x="' + (x(11) + 12) + '" y="' + y0.toFixed(1) + '">' + (year - 1) + '</text>';
+    [0, 3, 6, 9, 11].forEach(function (i) { o += '<text x="' + x(i) + '" y="' + (T - 4) + '" text-anchor="middle">' + MON[i] + '</text>'; });
+    var sl = (W - LM - RM) / 11; FULL.forEach(function (l, i) { var t = l + ': ' + (i > m ? '' : num(v[i]) + ' in ' + year + (part && i === m ? ' so far' : '') + ', ') + num(q[i]) + ' in ' + (year - 1); o += '<rect x="' + (x(i) - sl / 2) + '" y="0" width="' + sl + '" height="' + (T - Bm) + '" fill="transparent" data-tip="' + t + '"/>'; });
+    return '<svg class="lines" viewBox="0 0 ' + W + ' ' + T + '" role="img" aria-label="' + name + ' by month. ' + year + ': ' + v.slice(0, m + 1).join(', ') + '. ' + (year - 1) + ': ' + q.join(', ') + '.">' + o + '</svg>';
   }
 
   // ---- panel ----
@@ -112,11 +121,11 @@
   function drawDistricts() {
     if (!S.smds) return; G.smd.clearLayers(); G.psa.clearLayers();
     S.smds.forEach(function (s) {
-      var on = F.smd === s.id, g = L.geoJSON(s.feature, { style: { color: on ? '#14263f' : '#55616f', weight: on ? 4 : lyr.smd ? 1.3 : 0, fillColor: on ? BLUE : INK, fillOpacity: on ? .16 : .01 } });
+      var on = F.smd === s.id, g = L.geoJSON(s.feature, { style: { color: on ? '#161d38' : '#525a70', weight: on ? 4 : lyr.smd ? 1.3 : 0, fillColor: on ? BLUE : INK, fillOpacity: on ? .16 : .01 } });
       g.on('click', function () { pick({ smd: on ? '' : s.id }, 'map'); }); g.bindTooltip(s.id, { sticky: true, direction: 'top', className: 'ch-tip' }); G.smd.addLayer(g);
       if (lyr.smd && map.getZoom() >= 14) G.smd.addLayer(L.marker(center((s.feature.geometry.type === 'MultiPolygon' ? s.feature.geometry.coordinates[0] : s.feature.geometry.coordinates)[0]), { interactive: false, keyboard: false, icon: L.divIcon({ className: 'ch-wm' + (on ? ' ch-wm-on' : ''), iconSize: null, html: '<span style="font-size:' + (map.getZoom() < 15 ? 19 : map.getZoom() < 16 ? 26 : 34) + 'px">' + s.id.slice(2) + '</span>' }) }));
     });
-    if (lyr.psa && S.places && S.places.psa) L.geoJSON(S.places.psa, { interactive: false, style: { color: '#5c3350', weight: 3, dashArray: '8 6', fill: false } }).eachLayer(function (l) { G.psa.addLayer(l); G.psa.addLayer(L.marker(l.getBounds().getCenter(), { interactive: false, icon: L.divIcon({ className: 'ch-slbl', iconSize: null, html: '<span style="color:#5c3350;border-color:#5c3350">PSA ' + esc(l.feature.properties.PSA) + '</span>' }) })); });
+    if (lyr.psa && S.places && S.places.psa) L.geoJSON(S.places.psa, { interactive: false, style: { color: '#922f67', weight: 3, dashArray: '8 6', fill: false } }).eachLayer(function (l) { G.psa.addLayer(l); G.psa.addLayer(L.marker(l.getBounds().getCenter(), { interactive: false, icon: L.divIcon({ className: 'ch-slbl', iconSize: null, html: '<span style="color:#922f67;border-color:#922f67">PSA ' + esc(l.feature.properties.PSA) + '</span>' }) })); });
     G.smd.getLayers().slice().reverse().forEach(function (l) { if (l.bringToBack) l.bringToBack(); });
   }
   function drawPoints(rs) {
@@ -125,16 +134,16 @@
     if (F.block) rs = S.cur.concat(S.old).filter(function (r) { return pass(r, 1); });   // keep the other blocks faintly in view
     var circles = function (viol, g, color) {
       if (!lyr[g]) return; var by = {}; rs.forEach(function (r) { if (r.x == null || VIOL[r.k] !== viol) return; var b = by[r.block] || (by[r.block] = { n: 0, x: r.x, y: r.y }); b.n++; });
-      Object.keys(by).sort(function (a, b) { return by[b].n - by[a].n; }).forEach(function (k) { var b = by[k], dim = F.block && F.block !== k; add(g, b.x, b.y, { radius: Math.min(30, 3.4 + Math.sqrt(b.n) * 2), color: viol ? '#6d1f17' : '#14263f', weight: F.block === k ? 3.5 : 1, opacity: dim ? .35 : 1, fillColor: color, fillOpacity: dim ? .15 : viol ? .78 : .5 }, esc(k) + ': ' + num(b.n) + (viol ? ' violent' : ' property'), function () { pick({ block: F.block === k ? '' : k }, 'map'); }); });
+      Object.keys(by).sort(function (a, b) { return by[b].n - by[a].n; }).forEach(function (k) { var b = by[k], dim = F.block && F.block !== k; add(g, b.x, b.y, { radius: Math.min(30, 3.4 + Math.sqrt(b.n) * 2), color: viol ? '#6e2212' : '#161d38', weight: F.block === k ? 3.5 : 1, opacity: dim ? .35 : 1, fillColor: color, fillOpacity: dim ? .15 : viol ? .78 : .5 }, esc(k) + ': ' + num(b.n) + (viol ? ' violent' : ' property'), function () { pick({ block: F.block === k ? '' : k }, 'map'); }); });
     };
     var g = range._, here = function (r) { return r.iso >= g[0] && r.iso <= g[1] && (!F.smd || r.smd === F.smd); };
-    if (lyr.cond && S.cond) S.cond.concat(S.condOld || []).filter(function (r) { return r.open && (!F.smd || r.smd === F.smd); }).forEach(function (r) { add('cond', r.x, r.y, { radius: 5, color: '#6b4a00', weight: 1.2, fillColor: '#e0a21b', fillOpacity: .9 }, r.k, function () { openCond(r); }); });
-    if (lyr.crash && S.crash) S.crash.concat(S.crashOld || []).filter(here).forEach(function (r) { add('crash', r.x, r.y, { radius: r.walk + r.bike + r.car ? 6 : 4, color: '#12453a', weight: 1.2, fillColor: r.walk + r.bike + r.car ? '#1f8a70' : '#fff', fillOpacity: .85 }, 'Crash' + (r.walk + r.bike + r.car ? ', someone hurt' : ''), function () { openCrash(r); }); });
+    if (lyr.cond && S.cond) S.cond.concat(S.condOld || []).filter(function (r) { return r.open && (!F.smd || r.smd === F.smd); }).forEach(function (r) { add('cond', r.x, r.y, { radius: 5, color: '#6b4a00', weight: 1.2, fillColor: '#f0a83a', fillOpacity: .9 }, r.k, function () { openCond(r); }); });
+    if (lyr.crash && S.crash) S.crash.concat(S.crashOld || []).filter(here).forEach(function (r) { add('crash', r.x, r.y, { radius: r.walk + r.bike + r.car ? 6 : 4, color: '#0e4a49', weight: 1.2, fillColor: r.walk + r.bike + r.car ? '#1c8c8a' : '#fff', fillOpacity: .85 }, 'Crash' + (r.walk + r.bike + r.car ? ', someone hurt' : ''), function () { openCrash(r); }); });
     circles(false, 'property', BLUE); circles(true, 'violent', RED);
-    if (lyr.camera && S.places) S.places.cameras.forEach(function (c) { add('camera', c.x, c.y, { radius: 6, color: '#fff', weight: 2, fillColor: '#5c3350', fillOpacity: 1 }, esc(c.kind + ' camera, ' + c.at), null); });
-    if (lyr.station && S.places) S.places.stations.forEach(function (c) { add('station', c.x, c.y, { radius: 9, color: '#fff', weight: 2.5, fillColor: '#14263f', fillOpacity: 1 }, esc(c.name), null); });
-    if (match) add('mark', match.x, match.y, { radius: 8, color: '#14263f', weight: 3, fillColor: '#ffd685', fillOpacity: 1 }, esc(match.label), null);
-    if (sel && sel.r && sel.r.x) add('mark', sel.r.x, sel.r.y, { radius: 14, color: '#14263f', weight: 3, fill: false }, null, null);
+    if (lyr.camera && S.places) S.places.cameras.forEach(function (c) { add('camera', c.x, c.y, { radius: 6, color: '#fff', weight: 2, fillColor: '#922f67', fillOpacity: 1 }, esc(c.kind + ' camera, ' + c.at), null); });
+    if (lyr.station && S.places) S.places.stations.forEach(function (c) { add('station', c.x, c.y, { radius: 9, color: '#fff', weight: 2.5, fillColor: '#161d38', fillOpacity: 1 }, esc(c.name), null); });
+    if (match) add('mark', match.x, match.y, { radius: 8, color: '#161d38', weight: 3, fillColor: '#f8c96f', fillOpacity: 1 }, esc(match.label), null);
+    if (sel && sel.r && sel.r.x) add('mark', sel.r.x, sel.r.y, { radius: 14, color: '#161d38', weight: 3, fill: false }, null, null);
   }
   function rows3(a) { return '<ul class="list">' + a.filter(function (x) { return x[1]; }).map(function (x) { return '<li><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></li>'; }).join('') + '</ul>'; }
   function openCrash(r) { sel = { r: r, title: 'Traffic crash', html: rows3([['Date', day(r.iso)], ['Near', r.address], ['Hurt while walking', r.walk || ''], ['Hurt while biking', r.bike || ''], ['Hurt in a vehicle', r.car || ''], ['Killed', r.dead || ''], ['Injuries', r.walk + r.bike + r.car ? '' : 'None reported'], ['District', r.smd]]) }; update('sel'); }
@@ -184,11 +193,11 @@
     $('#whenlead').textContent = 'The busiest two hours are ' + (slotName(+pk) + '.').replace('..', '.') + ' Violent crimes most often began between ' + (clock(pv * 6) + ' and ' + clock(pv * 6 + 6) + '.').replace('..', '.');
     $('#heat').innerHTML = '<table class="heat"><thead><tr><th class="d"><span class="vh">Day</span></th>' + Array.from({ length: 12 }, function (_, i) { return '<th scope="col">' + (['12a', '2a', '4a', '6a', '8a', '10a', '12p', '2p', '4p', '6p', '8p', '10p'][i]) + '</th>'; }).join('') + '</tr></thead><tbody>' + [1, 2, 3, 4, 5, 6, 0].map(function (d) { return '<tr><th class="d" scope="row"><span class="hidephone">' + DAY[d] + '</span><span class="vh">' + '</span>' + '<span class="onlyphone">' + DAY[d].slice(0, 3) + '</span></th>' + Array.from({ length: 12 }, function (_, i) { var n = c[d + '-' + i] || 0, q = n / mx; return '<td style="background:' + mix(q) + ';color:' + (q > .5 ? '#fff' : INK) + '" data-tip="' + DAY[d] + ', ' + slotName(i) + ': ' + n + '">' + n + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
   }
-  function mix(q) { var a = [238, 243, 248], b = [28, 68, 103]; return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * q); }).join() + ')'; }
+  function mix(q) { var a = [236, 239, 246], b = [30, 39, 71]; return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * q); }).join() + ')'; }
   function nice(v) { var p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p; return Math.max(1, (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p); }
   function bars(lab, sets, line, tips) {   // stacked bars, with an optional line
     var W = 560, T = 290, LM = 44, B = 28, tot = lab.map(function (_, i) { return sets.reduce(function (s, x) { return s + (x.v[i] || 0); }, 0); }), mx = Math.max.apply(0, tot.concat(line || [], 4)), st = nice(mx / 4), ym = Math.ceil(mx / st) * st, y = function (v) { return T - B - v / ym * (T - B - 12); }, sl = (W - LM) / lab.length, bw = Math.min(sl * .64, 34), o = '';
-    for (var g = 0; g <= ym; g += st) o += '<path d="M' + LM + ' ' + y(g) + 'H' + W + '" stroke="' + (g ? '#d9e1e9' : '#55616f') + '"/><text x="' + (LM - 8) + '" y="' + (y(g) + 5) + '" text-anchor="end">' + num(g) + '</text>';
+    for (var g = 0; g <= ym; g += st) o += '<path d="M' + LM + ' ' + y(g) + 'H' + W + '" stroke="' + (g ? '#d9e1e9' : '#525a70') + '"/><text x="' + (LM - 8) + '" y="' + (y(g) + 5) + '" text-anchor="end">' + num(g) + '</text>';
     lab.forEach(function (l, i) { var x = LM + sl * i + (sl - bw) / 2, at = 0; sets.forEach(function (s, j) { var v = s.v[i] || 0; if (!v) return; var y1 = y(at), y2 = y(at + v); o += '<rect x="' + x.toFixed(1) + '" y="' + y2.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, y1 - y2 - (at ? 2 : 0)).toFixed(1) + '" fill="' + s.c + '"/>'; at += v; }); o += '<text x="' + (LM + sl * (i + .5)) + '" y="' + (T - 7) + '" text-anchor="middle">' + l + '</text>'; });
     if (line) { var d = 'M' + line.map(function (v, i) { return (LM + sl * (i + .5)).toFixed(1) + ' ' + y(v).toFixed(1); }).join('L'); o += '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="6"/><path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="2.5"/>'; }
     lab.forEach(function (l, i) { o += '<rect tabindex="0" x="' + (LM + sl * i) + '" y="0" width="' + sl + '" height="' + (T - B) + '" fill="transparent" data-tip="' + tips[i] + '" aria-label="' + tips[i] + '"/>'; });
@@ -241,12 +250,12 @@
   }
   function update(why) {
     if (!S.cur) return; var rs = shown(); limit = why === 'sel' ? limit : 150; if (why === 'sel') table.keep = 1;
-    scopeBox(rs); card(rs); if (why !== 'sel') { filters(); drawDistricts(); drawStreet(); table(); } drawPoints(rs);
+    scopeBox(rs); card(rs); if (why !== 'sel') { filters(); drawDistricts(); table(); } drawPoints(rs);
   }
   function layersBox(open) {
     var el = $('#layers'); if (open == null) open = el.classList.contains('open'); el.classList.toggle('open', open);
     var sw = function (c, r) { return '<span class="sw" style="background:' + c + (r || '') + '"></span>'; };
-    el.innerHTML = '<button class="fold" data-act="layers" aria-expanded="' + open + '"><span>Map layers</span><svg viewBox="0 0 12 8" width="13" style="transform:rotate(' + (open ? 180 : 0) + 'deg)" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>' + (open ? '<div style="margin-top:6px">' + [['violent', 'Violent crime', sw(RED)], ['property', 'Property crime', sw(BLUE)], ['crash', 'Crashes', sw('#1f8a70')], ['cond', 'Open street repairs', sw('#e0a21b')], ['camera', 'Traffic cameras', sw('#5c3350')], ['station', 'Police and fire', sw('#14263f')], ['smd', 'District lines', sw('#fff', ';border:1.5px solid #26303b;border-radius:0')], ['psa', 'Police service areas', sw('#fff', ';border:2px dashed #5c3350;border-radius:0')]].map(function (l) { return '<label><input type="checkbox" data-lyr="' + l[0] + '"' + (lyr[l[0]] ? ' checked' : '') + '>' + l[2] + l[1] + '</label>'; }).join('') + '</div>' : '');
+    el.innerHTML = '<button class="fold" data-act="layers" aria-expanded="' + open + '"><span>Map layers</span><svg viewBox="0 0 12 8" width="13" style="transform:rotate(' + (open ? 180 : 0) + 'deg)" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>' + (open ? '<div style="margin-top:6px">' + [['violent', 'Violent crime', sw(RED)], ['property', 'Property crime', sw(BLUE)], ['crash', 'Crashes', sw('#1c8c8a')], ['cond', 'Open street repairs', sw('#f0a83a')], ['camera', 'Traffic cameras', sw('#922f67')], ['station', 'Police and fire', sw('#161d38')], ['smd', 'District lines', sw('#fff', ';border:1.5px solid #171c2e;border-radius:0')], ['psa', 'Police service areas', sw('#fff', ';border:2px dashed #922f67;border-radius:0')]].map(function (l) { return '<label><input type="checkbox" data-lyr="' + l[0] + '"' + (lyr[l[0]] ? ' checked' : '') + '>' + l[2] + l[1] + '</label>'; }).join('') + '</div>' : '');
   }
   function seeMap(need) { setTimeout(function () { var b = $('#mapbox').getBoundingClientRect(), s = Math.min(b.bottom, innerHeight) - Math.max(b.top, 80); if (s < Math.min(b.height, innerHeight - 90) * (need || .9)) (innerWidth < 820 ? $('#mapbox') : $('#bench')).scrollIntoView({ block: 'start' }); }, 120); }
   function pick(ch, from) {
@@ -257,13 +266,13 @@
 
   // ---- loading ----
   async function load(y) {
-    S.err = ''; $('#over').hidden = false; $('#over').textContent = 'Loading records from Open Data DC';
+    S.err = ''; load.busy = 1; answer(); $('#over').hidden = false; $('#over').textContent = 'Loading records from Open Data DC';
     var me = load.id = (load.id || 0) + 1, ok = function () { return me === load.id; };
     try {
       var r = await Promise.all([api.start(), api.crime(y), api.crime(y - 1)]); if (!ok()) return;
       S.smds = r[0]; S.cur = r[1]; S.old = r[2]; S.hist[y] = r[1]; S.hist[y - 1] = r[2]; S.end = D.lastDay(r[1], y); S.crash = S.cond = null; S.crashErr = S.condErr = 0;
-      $('#over').hidden = true; headline(); update(); fit(F.smd, 1); offenses(); districts(); heat(); trends(); streets(); notes();
-    } catch (e) { if (!ok()) return; S.err = e.message; $('#over').innerHTML = '<div>MPD’s records did not load. DC’s data server may be busy.<br><br><button class="btn p" data-act="retry">Try again</button></div>'; $('#maplead').textContent = 'The records did not load.'; S.condErr = S.crashErr = 1; streets(); drawStreet(); return; }
+      $('#over').hidden = true; load.busy = 0; answer(); update(); fit(F.smd, 1); offenses(); districts(); heat(); trends(); streets(); notes();
+    } catch (e) { if (!ok()) return; S.err = e.message; $('#over').innerHTML = '<div>MPD’s records did not load. DC’s data server may be busy.<br><br><button class="btn p" data-act="retry">Try again</button></div>'; $('#maplead').textContent = 'The records did not load.'; S.condErr = S.crashErr = 1; streets(); load.busy = 0; answer(); return; }
     var side = [
       Promise.all([api.crashes(y), api.crashes(y - 1), api.crashEnd()]).then(function (x) { if (ok()) { S.crash = x[0]; S.crashOld = x[1]; S.crashEnd = x[2].y > y ? 1231 : x[2].key; } }, function () { S.crashErr = 1; }),
       Promise.all([api.conditions(y), api.conditions(y - 1)]).then(function (x) { if (ok()) { S.cond = x[0]; S.condOld = x[1]; } }, function () { S.condErr = 1; }),
@@ -281,7 +290,6 @@
   document.addEventListener('click', function (e) {
     if (!e.target.closest('[data-search]')) $$('.sug').forEach(function (s) { s.hidden = true; });
     var t = e.target, b;
-    if (b = t.closest('[data-slot]')) return slot(b.dataset.slot);
     if (b = t.closest('[data-tab]')) { tab = b.dataset.tab; sort = { k: 'iso', d: -1 }; limit = 150; return table(); }
     if (b = t.closest('[data-sort]')) { var k = b.dataset.sort; sort = { k: k, d: sort.k === k ? -sort.d : k === 'iso' ? -1 : 1 }; return table(); }
     if (b = t.closest('[data-row]')) return row(+b.dataset.row);
@@ -292,14 +300,14 @@
     if (a === 'closesel') { sel = null; update('sel'); } if (a === 'noblock') pick({ block: '' }, 'x'); if (a === 'nosmd') pick({ smd: '' }, 'x'); if (a === 'nomatch') { match = null; update(); fit(F.smd); }
     if (a === 'smd') pick({ smd: key }); if (a === 'block') { match = null; F.smd = ''; pick({ block: key }); }
     if (a === 'one') { F = fresh(); C.offenses.forEach(function (o) { F.off[o[0]] = o[0] === key; }); match = sel = null; update(); fit(); seeMap(); }
+    if (a === 'answermap') { F = fresh(); F.smd = A.smd; if (A.what === 'gun') F.method = 'GUN'; else if (A.what !== 'all') C.offenses.forEach(function (o) { F.off[o[0]] = A.what === 'violent' ? !!o[2] : A.what === 'property' ? !o[2] : o[0] === A.what; }); lyr.violent = lyr.property = true; layersBox(); match = sel = null; tab = 'incidents'; update(); fit(F.smd); seeMap(); }
     if (a === 'layers') layersBox(!$('#layers').classList.contains('open')); if (a === 'more') { limit += 300; table.keep = 1; table(); } if (a === 'csv') csv(); if (a === 'retry') load(year);
     if (a === 'showcond' || a === 'showcrash') { lyr[a === 'showcond' ? 'cond' : 'crash'] = true; lyr.violent = lyr.property = false; tab = a === 'showcond' ? 'requests' : 'crashes'; sort = { k: 'iso', d: -1 }; layersBox(); update(); seeMap(); }
   });
-  function slot(i) { F.slot = F.slot === i ? '' : i; sel = null; update(); if (F.slot !== '') seeMap(); }
   function row(i) { var r = listed[i]; (tab === 'incidents' ? openCrime : tab === 'crashes' ? openCrash : openCond)(r); if (r.x) goPoint(r.x, r.y, 16); $('#panel').scrollTop = 0; innerWidth < 820 ? $('#panel').scrollIntoView({ block: 'start' }) : seeMap(.5); }
-  document.addEventListener('keydown', function (e) { if (e.key !== 'Enter' && e.key !== ' ') return; var t = e.target; if (t.dataset && t.dataset.slot != null) { e.preventDefault(); slot(t.dataset.slot); } else if (t.dataset && t.dataset.row != null) { e.preventDefault(); row(+t.dataset.row); } });
+  document.addEventListener('keydown', function (e) { if (e.key !== 'Enter' && e.key !== ' ') return; var t = e.target; if (t.dataset && t.dataset.row != null) { e.preventDefault(); row(+t.dataset.row); } });
   document.addEventListener('change', function (e) {
-    var t = e.target; if (t.id === 'year') { year = +t.value; var s = F.smd; F = fresh(); F.smd = s; sel = null; load(year); }
+    var t = e.target; if (t.id === 'a-what' || t.id === 'a-smd') { A[t.id.slice(2)] = t.value; answer(); $('#said').textContent = $('.lines').getAttribute('aria-label').split('.')[0] + '. ' + $('#answer .sub').textContent; return; } if (t.id === 'year') { year = +t.value; var s = F.smd; F = fresh(); F.smd = s; sel = null; load(year); }
     if (t.dataset.off) { F.off[t.dataset.off] = t.checked; sel = null; update(); } if (t.dataset.lyr) { lyr[t.dataset.lyr] = t.checked; drawDistricts(); if (S.cur) drawPoints(shown()); }
     if (t.dataset.f) { F[t.dataset.f] = t.value; if (t.dataset.f === 'when' && t.value !== 'pick') F.from = F.to = ''; sel = null; update(); }
   });
@@ -316,5 +324,5 @@
   var tip = $('#tip'), show = function (el, x, y) { if (!el) { tip.hidden = true; return; } tip.textContent = el.getAttribute('data-tip'); tip.hidden = false; var r = tip.getBoundingClientRect(); if (x == null) { var b = el.getBoundingClientRect(); x = b.left + b.width / 2; y = b.top; } tip.style.left = Math.max(8, Math.min(innerWidth - r.width - 8, x + 12)) + 'px'; tip.style.top = Math.max(8, y - r.height - 12) + 'px'; };
   document.addEventListener('pointermove', function (e) { show(e.target.closest && e.target.closest('[data-tip]'), e.clientX, e.clientY); }); document.addEventListener('focusin', function (e) { show(e.target.closest('[data-tip]')); }); addEventListener('scroll', function () { tip.hidden = true; }, { passive: true });
 
-  layersBox(innerWidth >= 1100); initMap(); drawStreet(); help(); notes(); streets(); load(year);
+  layersBox(innerWidth >= 1100); initMap(); help(); notes(); streets(); load(year);
 })();
