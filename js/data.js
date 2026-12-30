@@ -113,12 +113,12 @@
     }
     // MPD places incidents at the middle of a block, so a few on the edge streets land just
     // outside the line. They still belong to ANC 1A, and go to the closest district.
-    function district(x, y) {
+    function district(x, y, max) {
       if (x == null) return null; var s = find(x, y); if (s) return s; var best = null, m = 1e9;
       edges.forEach(function (e) { e.rings.forEach(function (r) { for (var i = 1; i < r.length; i++) {
         var kx = 86600, ky = 111000, dx = (r[i][0] - r[i - 1][0]) * kx, dy = (r[i][1] - r[i - 1][1]) * ky, px = (x - r[i - 1][0]) * kx, py = (y - r[i - 1][1]) * ky, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, (px * dx + py * dy) / L)) : 0, d = Math.hypot(px - t * dx, py - t * dy);
         if (d < m) { m = d; best = e.id; } } }); });
-      return best;
+      return max && m > max ? null : best;
     }
     function start() { return once('start', async function () {
       var j = await getJson(cfg.base + cfg.layers.districts + '/query', { where: "SMD_ID LIKE '" + cfg.anc + "%'", outFields: 'SMD_ID', outSR: '4326', geometryPrecision: 6, f: 'geojson' }, cfg);
@@ -141,13 +141,14 @@
       });
     }); }
     function crashes(y) { return once('x' + y, async function () {
-      await start(); var b = box.split(','), P = ['DRIVER', 'PEDESTRIAN', 'BICYCLIST'], f = ['OBJECTID', 'REPORTDATE', 'ADDRESS', 'LATITUDE', 'LONGITUDE', 'FATALPASSENGER', 'MAJORINJURIESPASSENGER', 'MINORINJURIESPASSENGER'];
+      // DC pins crashes to the middle of the street, where the ANC's lines run, so a crash within 20 meters of the line counts
+      await start(); var b = box.split(',').map(function (v, i) { return +v + (i < 2 ? -3e-4 : 3e-4); }), P = ['DRIVER', 'PEDESTRIAN', 'BICYCLIST'], f = ['OBJECTID', 'REPORTDATE', 'ADDRESS', 'LATITUDE', 'LONGITUDE', 'FATALPASSENGER', 'MAJORINJURIESPASSENGER', 'MINORINJURIESPASSENGER', 'FATALOTHER', 'MAJORINJURIESOTHER', 'MINORINJURIESOTHER'];
       P.forEach(function (p) { f.push('FATAL_' + p, 'MAJORINJURIES_' + p, 'MINORINJURIES_' + p); });
       return (await rows(cfg.layers.crashes, 'LONGITUDE>' + b[0] + ' AND LONGITUDE<' + b[2] + ' AND LATITUDE>' + b[1] + ' AND LATITUDE<' + b[3] + " AND REPORTDATE >= timestamp '" + y + "-01-01 05:00:00' AND REPORTDATE < timestamp '" + (y + 1) + "-01-01 05:00:00'", f.join(), { flat: true, everywhere: true })).map(function (r) {
         var s = function (a) { return a.reduce(function (t, k) { return t + (+r[k] || 0); }, 0); }, d = dc(r.REPORTDATE);
-        return { t: r.REPORTDATE, key: d.key, m: d.m, iso: d.iso, address: title(r.ADDRESS), smd: find(r.LONGITUDE, r.LATITUDE), x: r.LONGITUDE, y: r.LATITUDE,
+        return { t: r.REPORTDATE, key: d.key, m: d.m, iso: d.iso, address: title(r.ADDRESS), smd: district(r.LONGITUDE, r.LATITUDE, 20), x: r.LONGITUDE, y: r.LATITUDE,
           walk: s(['FATAL_PEDESTRIAN', 'MAJORINJURIES_PEDESTRIAN', 'MINORINJURIES_PEDESTRIAN']), bike: s(['FATAL_BICYCLIST', 'MAJORINJURIES_BICYCLIST', 'MINORINJURIES_BICYCLIST']), car: s(['FATAL_DRIVER', 'MAJORINJURIES_DRIVER', 'MINORINJURIES_DRIVER', 'FATALPASSENGER', 'MAJORINJURIESPASSENGER', 'MINORINJURIESPASSENGER']),
-          dead: s(['FATAL_PEDESTRIAN', 'FATAL_BICYCLIST', 'FATAL_DRIVER', 'FATALPASSENGER']) };
+          other: s(['FATALOTHER', 'MAJORINJURIESOTHER', 'MINORINJURIESOTHER']), dead: s(['FATAL_PEDESTRIAN', 'FATAL_BICYCLIST', 'FATAL_DRIVER', 'FATALPASSENGER', 'FATALOTHER']) };
       }).filter(function (r) { return r.smd; });
     }); }
     // the crash file can run a few days behind, so its comparison stops at its own newest day
