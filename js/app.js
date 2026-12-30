@@ -83,7 +83,7 @@
   function seat(id) { return C.seats()[id] || {}; }
   function card(rs) {
     var h = '', X = function (act, t) { return '<button class="x" data-act="' + act + '" aria-label="' + t + '">×</button>'; }, head = function (t, big, act, l) { return '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div style="font-size:' + (big ? 40 : 23) + 'px;font-weight:800;line-height:1.1;color:var(--green-d)">' + esc(t) + '</div>' + X(act, l) + '</div>'; }, box = function (i) { return '<section style="background:var(--green-t)">' + i + '</section>'; };
-    var who = function (id) { var s = seat(id); return s.name ? '<div style="margin-top:14px"><div class="lab">Commissioner</div><b>' + esc(s.name) + '</b><br><a href="mailto:' + id + '@anc.dc.gov">' + id + '@anc.dc.gov</a></div>' : ''; };
+    var who = function (id) { var s = seat(id); if (s.vacant) return '<div style="margin-top:14px"><div class="lab">Commissioner</div><b>Vacant ' + esc(s.vacant) + '</b><br>Until then, write to the full commission at <a href="mailto:1A@anc.dc.gov">1A@anc.dc.gov</a></div>'; return s.name ? '<div style="margin-top:14px"><div class="lab">Commissioner</div><b>' + esc(s.name) + '</b><br><a href="mailto:' + id + '@anc.dc.gov">' + id + '@anc.dc.gov</a></div>' : ''; };
     if (sel) {
       var r = sel.r; h = box(head(sel.title, 0, 'closesel', 'Close') + sel.html);
     } else if (F.block) {
