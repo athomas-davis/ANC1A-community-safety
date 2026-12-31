@@ -29,6 +29,27 @@
       nonfatal: [['Columbia Heights', 295, 303], ['South Columbia Heights', 16, 36], ['All of DC', 4357, 6117]],
       fatalSpan: 'October 2025 to September 2026', fatal: [['Columbia Heights', 7, '1 to 5'], ['All of DC', 224, 232]],
       source: 'https://dataviz1.dc.gov/t/OCTO/views/DCHealthLiveLongDCDashboardFinal/OpioidGeography', more: 'https://columbiaheightsdata.com/#/health' },
+    // Read by hand from DC's announcements and lists; there is no feed. DC's budget year runs October to September,
+    // so check again each October. Leave `amount` out where DC has not published an award, and never put an offer there.
+    funding: { read: 'December 30, 2026', groups: [
+      { title: 'For Columbia Heights', rows: [
+        { work: 'Safe Passage', what: 'Adults posted along the routes students take to and from school.', group: 'Collaborative Solutions for Communities',
+          where: 'Columbia Heights and three other areas', when: 'October 2026 to September 2027', by: 'Deputy Mayor for Public Safety and Justice',
+          note: 'It got <a href="https://dccouncil.gov/wp-content/uploads/2026/02/DMPSJ-FY25-26-Oversight-Pre-Hearing-Responses.pdf">$4,072,812 the year before</a>, for five areas.', source: 'https://mayor.dc.gov/release/mayor-bowser-awards-88m-safe-passage-program-keep-students-safe', label: 'Mayor’s announcement' },
+        { work: 'Delinquency prevention', what: 'Prevention and enrichment for 150 students, with mentors for 50.', group: 'Multicultural Career Intern Program',
+          where: 'Columbia Heights Education Campus', when: 'October 2026 to September 2027', by: 'Office of Victim Services and Justice Grants', amount: 275000, source: 'ovsjg' },
+        { work: 'Security cameras', what: 'New cameras and equipment that can share video with police.', group: 'CHV Tenants Association',
+          where: 'Columbia Heights Village, 14th Street', when: 'October 2025 to September 2026', by: 'Deputy Mayor for Public Safety and Justice', amount: 44000,
+          source: 'https://dccouncil.gov/wp-content/uploads/2026/02/DMPSJ-FY25-26-Oversight-Pre-Hearing-Responses.pdf', label: 'Answers to the DC Council, question 61' }
+      ] },
+      { title: 'Offices in Columbia Heights, grants not limited to the neighborhood', when: 'October 2026 to September 2027', by: 'Office of Victim Services and Justice Grants', source: 'ovsjg', rows: [
+        { work: 'Restorative justice', what: 'Project U-Turn, for 50 young people involved in violence.', group: 'Collaborative Solutions for Communities', where: '3333 14th Street NW', amount: 650000 },
+        { work: 'Help for crime victims', what: 'Legal help and referrals for 60 immigrant crime victims.', group: 'CARECEN', where: '1460 Columbia Road NW', amount: 466890 },
+        { work: 'Coming home from prison', what: 'Services for 50 adults.', group: 'Collaborative Solutions for Communities', where: '3333 14th Street NW', amount: 350000 },
+        { work: 'Delinquency prevention', what: 'In-depth case management for 50 young people.', group: 'Latin American Youth Center', where: '1419 Columbia Road NW', amount: 250000 },
+        { work: 'Help for Latina survivors', what: 'Advocacy and case management for 15 survivors, and outreach.', group: 'La Clínica del Pueblo', where: '2831 15th Street NW', amount: 80000 }
+      ] }
+    ], ovsjg: 'https://ovsjg.dc.gov/publication/new-fy27-ovsjg-funding-recipients' },
     terms: [
       { label: '2025–2027', starts: '2025-01-02T12:00:00-05:00', seats: {
         '1A01': { name: 'Jaspal Bhatia', role: 'Treasurer', phone: '(202) 656-5202' },

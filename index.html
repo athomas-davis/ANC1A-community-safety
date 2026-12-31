@@ -7,11 +7,11 @@
 <link rel="icon" href="img/favicon.svg?v=4" type="image/svg+xml">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/leaflet.css">
-<link rel="stylesheet" href="css/app.css?v=7">
+<link rel="stylesheet" href="css/app.css?v=8">
 </head><body>
 <div class="hubbar"><div class="wrap"><a href="https://columbiaheightsdata.com/"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M3 11.5 12 4l9 7.500M5.500 9.700V20h4.700v-5.500h3.600V20h4.700V9.700" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Columbia Heights Data home</span></a><span class="hubnote">See all dashboards and neighborhood topics</span></div></div>
 <header class="top"><div class="wrap"><a href="#top" aria-label="Columbia Heights Public Safety, top of page"><img src="img/logo-reversed.svg?v=9" alt="Columbia Heights Data, Public Safety" height="70"></a>
-<nav aria-label="Sections"><a href="#map-section">Map</a><a href="#offenses">Offenses</a><a href="#districts">Districts</a><a href="#when" class="opt">When</a><a href="#trend" class="opt">Trends</a><a href="#streets">Streets</a></nav>
+<nav aria-label="Sections"><a href="#map-section">Map</a><a href="#offenses">Offenses</a><a href="#districts">Districts</a><a href="#when" class="opt">When</a><a href="#trend" class="opt">Trends</a><a href="#streets">Streets</a><a href="#funded" class="opt">Funding</a></nav>
 <a class="btn gold" href="#help">Who to call</a></div></header>
 <main id="top">
 <section class="hero"><div class="wrap"><div class="say"><h1><span>Columbia Heights</span>Public Safety</h1><div class="rulebar"></div><p>What was reported, where and when it happened, and who can help.</p>
@@ -30,10 +30,11 @@
 <section class="sec" id="streets"><div class="wrap"><div class="head"><div><h2 class="big">Streets and lighting</h2><p class="lead">Crashes, and the fixes neighbors have asked the city for.</p></div></div><div class="g2 r"><div id="cond"></div><div id="crash"></div></div></div></section>
 <section class="sec" id="overdoses"><div class="wrap"><div class="head"><div><h2 class="big">Overdoses</h2><p class="lead">An overdose is a medical emergency, not a crime. Many can be reversed if someone acts quickly.</p></div></div><div class="g2 even" id="od"></div></div></section>
 <section class="sec tint" id="help"><div class="wrap"><div class="head"><div><h2 class="big">Who to call</h2></div></div><div class="help" id="helpcards"></div></div></section>
+<section class="sec" id="funded"><div class="wrap"><div class="head"><div><h2 class="big">Who is funded for safety work</h2><p class="lead">Groups DC pays to prevent violence, help victims and look out for students in Columbia Heights. The city’s budget year runs from October through September.</p></div></div><div id="fund"></div><div class="g2 even fundnotes" id="fundnotes"></div></div></section>
 <section class="sec" id="about" style="padding-bottom:62px"><div class="wrap note"><div class="head"><h2 class="big">About these numbers</h2></div><div id="notes"></div></div></section>
 </main>
 <footer><div class="wrap"><img src="img/anc1a.png" alt="Advisory Neighborhood Commission 1A" width="84" height="84"><p>Advisory Neighborhood Commission 1A<br>Columbia Heights, Washington, DC<br><a href="https://www.anc1a.org">anc1a.org</a></p><p>Crime records come from the Metropolitan Police Department through <a href="https://opendata.dc.gov">Open Data DC</a>, the same records behind <a href="https://crimecards.dc.gov/all:crimes/all:weapons/1:year%20to%20date/in:ANC:1A">DC Crime Cards</a>. This is not an MPD site. See also <a href="https://columbiaheightsdata.com/">Columbia Heights Data</a>.</p></div></footer>
 <div class="phonebar" role="navigation" aria-label="Quick links"><button data-go="mapbox" class="on">Map</button><button data-go="panel">Details</button><button data-go="data">Records</button><button data-go="help">Call</button></div>
 <div id="tip" hidden></div>
-<script src="js/leaflet.js"></script><script src="js/config.js?v=4"></script><script src="js/data.js?v=5"></script><script src="js/app.js?v=6"></script>
+<script src="js/leaflet.js"></script><script src="js/config.js?v=5"></script><script src="js/data.js?v=5"></script><script src="js/app.js?v=7"></script>
 </body></html>
