@@ -244,7 +244,7 @@
       '<p>“Began” is the earliest time the crime could have happened. For something found later, like a car stolen overnight, it may be hours off.</p>' +
       '<p>MPD labels each report with its ANC before it hides the exact address, starting in 2020. Reports from 2018 and 2019 were labeled afterward, so those two years are slightly less exact. A few reports sit just outside the line and are counted in the nearest district.</p>' +
       (b ? '<p>Hate crimes are kept in a separate MPD file and are not limited to the nine offenses above. It lists ' + num(b[year] || 0) + ' in Columbia Heights so far for ' + year + ' and ' + num(b[year - 1] || 0) + ' for ' + (year - 1) + '. MPD adds to that file more slowly.</p>' : '') +
-      '<p>Gunshot sensor records are left out because the newest one was three months old when this site was built in December 2026. Arrests and response times are not included.</p>';
+      '<p>Gunshot sensor records, arrests and response times are not included.</p>';
   }
 
   // ---- drawing it all ----
